@@ -64,7 +64,7 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowAngular", policy =>
     {
         policy.WithOrigins("http://localhost:4200", "https://localhost:4200",
-            "http://127.0.0.1:4200", "https://3b39a38f9f08.ngrok-free.app")
+            "http://127.0.0.1:4200", "https://54555edc9d83.ngrok-free.app")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();

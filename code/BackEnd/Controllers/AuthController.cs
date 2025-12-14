@@ -1,3 +1,4 @@
+using System;
 using BackEnd.Helpers;
 using BackEnd.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -64,7 +65,7 @@ namespace BackEnd.Controllers
             _context.DocGia.Add(docGia);
             _context.SaveChanges();
 
-            return Ok(new { message = "Đăng ký thành công", MaDocGia = docGia.MaDg });
+            return Ok(new { message = "Đăng ký thành công", MaDocGia = taiKhoan.MaTk }); // docGia.MaDg
         }
         [HttpPost("create-staff")]
         [Authorize(Roles = "Admin")]
@@ -232,8 +233,23 @@ namespace BackEnd.Controllers
                 tracked.LastActive = DateTime.UtcNow;
                 _context.SaveChanges();
             }
+            // Logic lấy mã độc giả
+            int maDocGia = 0; // Giá trị mặc định là 0 (hoặc null) cho Admin/Nhân viên
 
-            var token = _jwt.GenerateToken(user);
+            if (user.VaiTro == "DocGia")
+            {
+                // Truy vấn bảng DocGia để tìm MaDg tương ứng với MaTk
+                var docGia = _context.DocGia
+                    .AsNoTracking()
+                    .FirstOrDefault(dg => dg.MaTk == user.MaTk);
+
+                if (docGia != null)
+                {
+                    maDocGia = docGia.MaDg; // Lấy ra MaDg chính xác (ví dụ: 10)
+                }
+            }
+            // Hết lấy mã độc giả
+            var token = _jwt.GenerateToken(user, maDocGia);
 
             var refreshToken = new RefreshToken
             {
@@ -276,8 +292,21 @@ namespace BackEnd.Controllers
 
             var user = _context.TaiKhoans.Find(rt.MaTk);
             if (user == null) return Unauthorized(new { message = "Tài khoản không tồn tại" });
+            // Bổ sung logic lấy mã độc giả trong refresh token
+            int maDocGia = 0;
 
-            var newAccessToken = _jwt.GenerateToken(user);
+            if (user.VaiTro == "DocGia")
+            {
+                var docGia = _context.DocGia
+                    .AsNoTracking()
+                    .FirstOrDefault(dg => dg.MaTk == user.MaTk);
+
+                if (docGia != null)
+                {
+                    maDocGia = docGia.MaDg;
+                }
+            }
+            var newAccessToken = _jwt.GenerateToken(user,maDocGia);
 
             return Ok(new
             {

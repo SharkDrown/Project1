@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://3b39a38f9f08.ngrok-free.app",
+    "target": "https://54555edc9d83.ngrok-free.app",
      
     "secure": false,
     "changeOrigin": true,

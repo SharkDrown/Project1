@@ -18,7 +18,7 @@ public class JwtService
         _context = context;
     }
 
-    public string GenerateToken(TaiKhoan user)
+    public string GenerateToken(TaiKhoan user, int maDocGia)
     {
         var jwtSection = _config.GetSection("Jwt");
         var jwtKey = jwtSection["Key"];
@@ -58,7 +58,12 @@ public class JwtService
             new Claim(ClaimTypes.Role, string.IsNullOrEmpty(user.VaiTro) ? "DocGia" : user.VaiTro),
             new Claim("role", string.IsNullOrEmpty(user.VaiTro) ? "DocGia" : user.VaiTro)
         };
-
+        // BỔ SUNG CLAIM MA ĐỘC GIẢ
+        if (maDocGia > 0)
+        {
+            claims.Add(new Claim("MaDocGia", maDocGia.ToString()));
+        }
+        // Hết bổ sung
         var token = new JwtSecurityToken(
             issuer: jwtSection["Issuer"],
             audience: jwtSection["Audience"],
