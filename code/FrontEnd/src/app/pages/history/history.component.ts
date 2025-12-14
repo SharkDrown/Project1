@@ -51,7 +51,7 @@ export class HistoryComponent implements OnInit {
 
   getImageUrl(maSach?: number, format: string = 'jpg'): string {
     return maSach
-      ? `https://localhost:7299/image/books/${maSach}.${format}`
+      ? `http://localhost:5142/image/books/${maSach}.${format}`
       : '/assets/img/no-image.jpg';
   }
 }

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BackEnd.Models;
 using System;
-using System.Security.Claims; // Thêm thư viện này để xử lý Claims
+using System.Security.Claims; 
 using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 namespace BackEnd.Controllers
@@ -21,6 +21,7 @@ namespace BackEnd.Controllers
 
         // --- GET: Lấy Danh sách Phiếu Mượn (Hiển thị trang Trả) ---
         [HttpGet]
+        
         public async Task<IActionResult> GetAll()
         {
             var data = await _context.PhieuMuons
@@ -152,12 +153,6 @@ namespace BackEnd.Controllers
             }
 
             // ⭐️ KIỂM TRA THÊM: MaNv PHẢI TỒN TẠI trong database
-            //var nhanVien = await _context.NhanViens.FindAsync(maNv);
-            //if (nhanVien == null)
-            //{
-            //    // Nếu MaNv không tồn tại, trả lỗi Khóa Ngoại cụ thể
-            //    return BadRequest($"Lỗi Khóa Ngoại: Không tìm thấy Nhân viên có MaNv = {maNv}. Vui lòng kiểm tra dữ liệu.");
-            //}
 
             // 1. Tìm các yêu cầu đặt trước đã được DUYỆT ('DaNhan') của Độc giả này
             var cacYeuCauDaDuyet = await _context.DatTruocs
@@ -284,7 +279,14 @@ namespace BackEnd.Controllers
             {
                 _context.ChiTietPhieuMuons.RemoveRange(chiTietMuons);
             }
+            var phieuPhats = await _context.PhieuPhats
+                                   .Where(pp => pp.MaPm == id)
+                                   .ToListAsync();
 
+            if (phieuPhats.Any())
+            {
+                _context.PhieuPhats.RemoveRange(phieuPhats);
+            }
             // 5. Xóa Phiếu Mượn chính
             _context.PhieuMuons.Remove(phieuMuon);
 

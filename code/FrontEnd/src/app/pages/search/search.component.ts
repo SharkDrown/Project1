@@ -48,7 +48,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   loading = false;
   error: string | null = null;
   private destroy$ = new Subject<void>();
-  private beBaseUrl = 'https://localhost:7299';
+  private beBaseUrl = '/api';
 
   constructor(private sachService: SachService, private danhGiaSachService: DanhGiaSachService) {}
 
@@ -271,7 +271,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   /** Trả về URL hình ảnh */
   getImageUrl(maSach: number, format: string): string {
-    return `${this.beBaseUrl}/image/books/${maSach}.${format}`;
+    return `http://localhost:5142/image/books/${maSach}.${format}`;
   }
 
   ngAfterViewInit() {

@@ -87,7 +87,7 @@ export class ReserveComponent implements OnInit {
     if (item.soLuong > 1) item.soLuong--;
   }
   getImageUrl(maSach?: number, format: string = 'jpg'): string {
-    return maSach ? `https:localhost:7299/image/books/${maSach}.${format}` : '/assets/img/no-image.jpg';
+    return maSach ? `http://localhost:5142/image/books/${maSach}.${format}` : '/assets/img/no-image.jpg';
   }
   getTenTacGia(item: any): string {
   return item.tacGia?.map((tg: any) => tg.tenTg).join(', ') ?? '';

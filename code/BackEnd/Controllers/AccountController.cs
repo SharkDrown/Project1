@@ -362,7 +362,7 @@ namespace BackEnd.Controllers
 
         // số sách tốt hỏng
         [HttpGet("stats/book-condition")]
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         public async Task<IActionResult> GetBookCondition()
         {
             var tong = await _context.CuonSaches.CountAsync();

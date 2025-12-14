@@ -102,7 +102,7 @@ public class RagChatService
 
         var json = JsonSerializer.Deserialize<JsonElement>(content);
 
-        // ✅ Truy cập data[0].embedding
+        //  Truy cập data[0].embedding
         if (json.TryGetProperty("data", out var data) && data.GetArrayLength() > 0)
         {
             var first = data[0];

@@ -5,8 +5,8 @@
         <h1 class="mb-2 mb-lg-0">Chi tiết sách</h1>
         <nav class="breadcrumbs">
           <ol>
-            <li><a routerLink="/" routerLinkActive="active">Home</a></li>
-            <li class="current">Product Details</li>
+            <li><a routerLink="/" routerLinkActive="active">Trang chủ</a></li>
+            <li class="current">Chi tiết sách</li>
           </ol>
         </nav>
       </div>
@@ -275,7 +275,7 @@
                             <p>{{ dg.binhLuan }}</p>
                           </div>
 
-                          <div class="review-actions mt-2" *ngIf="dg.maDg === currentUserMaDg && isLoggedIn">
+                          <div class="review-actions mt-2" *ngIf="isOwnerOfReview(dg.maDg)">
                             <button class="btn btn-sm btn-outline-primary me-2" (click)="editReview(idx)">Sửa</button>
                             <button class="btn btn-sm btn-outline-danger" (click)="deleteReview(idx)">Xóa</button>
                           </div>

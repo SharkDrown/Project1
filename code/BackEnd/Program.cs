@@ -6,6 +6,8 @@ using System.Text;
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 using Microsoft.OpenApi.Models;
+using BackEnd.Services;
+using BackEnd.Services.Interfaces;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -72,7 +74,8 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.WithOrigins("http://localhost:4200", "https://localhost:4200", "http://127.0.0.1:4200")
+        policy.WithOrigins("http://localhost:4200", "https://localhost:4200",
+            "http://127.0.0.1:4200", "https://delightless-yen-nonpropitiative.ngrok-free.dev")
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();
@@ -161,6 +164,14 @@ options.TokenValidationParameters = new TokenValidationParameters
     };
 });
 
+// Cần thiết để lấy IP address
+builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+// Đăng ký dịch vụ VNPAY
+builder.Services.AddScoped<VnpayService>();
+// Đăng ký PhieuPhatService
+builder.Services.AddScoped<IPhieuPhatService, PhieuPhatService>();
+
 // Đăng ký JwtService để sinh token
 builder.Services.AddScoped<JwtService>();
 
@@ -191,13 +202,26 @@ try
         Console.WriteLine($"   Lỗi: {dbEx.Message}");
         Console.WriteLine($"   Chi tiết: {dbEx.InnerException?.Message ?? dbEx.ToString()}");
         Console.WriteLine("👉 Vui lòng kiểm tra lại: SQL Server đã chạy chưa, instance/port đúng chưa, tài khoản/Integrated Security, firewall.");
+        // Test kết nối database
+        var canConnect = context.Database.CanConnect();
+        if (canConnect)
+        {
+            Console.WriteLine(" Kết nối database thành công!");
+            // Kiểm tra xem có dữ liệu sách không
+            var bookCount = context.Saches.Count();
+            Console.WriteLine($"Số lượng sách trong database: {bookCount}");
+        }
+        else
+        {
+            Console.WriteLine("Cảnh báo: Không thể kết nối tới database!");
+        }
     }
 }
 catch (Exception ex)
 {
-    Console.WriteLine($"❌ Lỗi kết nối database: {ex.Message}");
+    Console.WriteLine($"Lỗi kết nối database: {ex.Message}");
     Console.WriteLine($"Chi tiết: {ex.InnerException?.Message ?? ex.ToString()}");
-    Console.WriteLine("⚠️ Backend vẫn sẽ chạy nhưng có thể không truy cập được database!");
+    Console.WriteLine("Backend vẫn sẽ chạy nhưng có thể không truy cập được database!");
 }
 
 // 
@@ -207,14 +231,13 @@ app.UseCors("AllowAngular");
 // Bật lại Authentication/Authorization
 app.UseAuthentication();
 app.UseAuthorization();
-
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.MapControllers();
@@ -222,3 +245,4 @@ app.MapHub<ChatHub>("/chatHub")
    .RequireAuthorization();
 
 app.Run();
+
