@@ -19,7 +19,7 @@ export class LoginComponent {
   errorMessage: string = '';
   showPassword: boolean = false;
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private http: HttpClient, private router: Router) { }
 
   onLogin() {
     if (!this.username || !this.password) {
@@ -45,25 +45,39 @@ export class LoginComponent {
           console.log('Decoded token:', decodedToken);
 
           // Mã tài khoản (sub hoặc nameidentifier)
-          const maTk = decodedToken?.sub 
+          const maTk = decodedToken?.sub
             || decodedToken?.["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
-
+          //Lấy MaDocGia chính xác từ claim mới trong Token
+          const maDgFromToken = decodedToken?.MaDocGia || decodedToken?.madocgia;
           // Lấy tên hiển thị 
           const hoTen = decodedToken?.HoTen || decodedToken?.unique_name || this.username;
 
           // Lưu thông tin vào localStorage
+
           if (maTk) {
             localStorage.setItem('maTK', maTk);
+            //localStorage.setItem('maDg', maTk);
+          }
+          // CẬP NHẬT LOGIC LƯU maDg
+          if (maDgFromToken) {
+            // Nếu có MaDocGia trong token (là 10), lưu 10
+            localStorage.setItem('maDg', maDgFromToken);
+          } else if (maTk) {
+            // Dự phòng cho Admin/NV hoặc nếu claim không tồn tại, dùng maTk (là 12)
             localStorage.setItem('maDg', maTk);
           }
           if (hoTen) {
             localStorage.setItem('hoTen', hoTen);
           }
-
+          const userRole = decodedToken?.role 
+                   || decodedToken?.['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
           // Lưu role
-          if (res.role) {
-            localStorage.setItem('role', res.role);
-          }
+          // if (res.role) {
+          //   localStorage.setItem('role', res.role);
+          // }
+          if (userRole) {
+        localStorage.setItem('userRole', userRole);
+    }
 
           // Kiểm tra role và điều hướng
           if (res.role && (res.role.toLowerCase() === 'admin' || res.role.toLowerCase() === 'nhanvien')) {

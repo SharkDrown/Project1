@@ -43,6 +43,7 @@ export class BookDetailComponent implements OnInit, AfterViewInit, OnDestroy {
   error: string | null = null;
 
   maDg: number | null = null;
+  userRole: string | null = null;
   currentUserMaDg: number | null = null;
   currentUserHoTen: string | null = null;
   hoTenInput: string = '';
@@ -76,6 +77,9 @@ export class BookDetailComponent implements OnInit, AfterViewInit, OnDestroy {
     //Kiểm tra đăng nhập
     this.isLoggedIn = !!localStorage.getItem('access_token');
     console.log('currentUserMaDg initialized =', this.currentUserMaDg);
+    // Lấy vai trò người dùng
+    this.userRole = localStorage.getItem('userRole');
+    // Load dữ liệu
     this.loadBookDetail();
   }
 
@@ -89,18 +93,25 @@ export class BookDetailComponent implements OnInit, AfterViewInit, OnDestroy {
     this.routeSub?.unsubscribe();
   }
   isOwnerOfReview(reviewMaDg: number | undefined): boolean {
-    // 1. Kiểm tra:
-    // a) MaDg của đánh giá có tồn tại không
-    // b) Người dùng có đang đăng nhập không (isLoggedIn)
-    // c) MaDg của người dùng đang đăng nhập có tồn tại không (currentUserMaDg)
-    if (reviewMaDg === undefined || reviewMaDg === null || !this.isLoggedIn || this.currentUserMaDg === null) {
-      return false;
+    // Phải đăng nhập thì mới kiểm tra quyền
+    if (!this.isLoggedIn) {
+        return false;
     }
 
-    // 2. So sánh hai mã độc giả.
-    // Đảm bảo cả hai đều là kiểu Number để so sánh chính xác.
+    // Kiểm tra vai trò Admin hoặc Nhân viên (Họ có quyền chỉnh sửa/xóa mọi thứ)
+    if (this.userRole === 'Admin' || this.userRole === 'NhanVien') {
+        return true; 
+    }
+    
+    // Kiểm tra có phải độc giả chủ sở hữu không (Chỉ DocGia)
+    // Nếu reviewMaDg không có hoặc người dùng không có MaDg, trả về false
+    if (reviewMaDg === undefined || reviewMaDg === null || this.currentUserMaDg === null) {
+        return false;
+    }
+
+    // 3. So sánh Mã Độc giả (Chủ sở hữu)
     return Number(reviewMaDg) === this.currentUserMaDg;
-  }
+}
   /** Lấy mã độc giả từ localStorage hoặc JWT */
   private getMaDocGiaFromStorage(): void {
     const storedmaDg = localStorage.getItem('maDg');

@@ -256,21 +256,51 @@ namespace BackEnd.Controllers
         [HttpDelete("danhgia/{maSach}/{maDg}")]
         public async Task<IActionResult> DeleteDanhGia(int maSach, int maDg)
         {
-           
 
-           //Thử lấy ID người dùng từ token 
-            var maDgClaim =
-                User.FindFirst("sub")?.Value ??                                      // thường là ID user
-                User.FindFirst("nameid")?.Value ??
-                User.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier")?.Value ??
-                User.FindFirst("unique_name")?.Value;                                // fallback (tên đăng nhập)
 
+
+            //var maDgClaim =
+            //    User.FindFirst("sub")?.Value ??                                     
+            //    User.FindFirst("nameid")?.Value ??
+            //    User.FindFirst("http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier")?.Value ??
+            //    User.FindFirst("unique_name")?.Value;                               
+            // Bổ sung
+            // 1. Lấy vai trò người dùng (Bắt buộc phải có)
+            var userRole = User.FindFirst(ClaimTypes.Role)?.Value
+                           ?? User.FindFirst("role")?.Value; // Fallback nếu ClaimTypes.Role bị thiếu
+
+            // 2. Kiểm tra vai trò Admin/Nhân viên ngay lập tức
+            if (userRole == "Admin" || userRole == "NhanVien")
+            {
+                // 💡 Nếu là Admin/Nhân viên, họ có quyền xóa bất kể MaDg nào
+                // Chúng ta có thể bỏ qua việc tìm kiếm currentUserMaDg cho mục đích này.
+
+                var danhGiaToDelete = await _context.DanhGiaSaches
+                    .FirstOrDefaultAsync(d => d.MaSach == maSach && d.MaDg == maDg);
+
+                if (danhGiaToDelete == null)
+                    return NotFound(new { message = "Không tìm thấy bình luận." });
+
+                _context.DanhGiaSaches.Remove(danhGiaToDelete);
+                await _context.SaveChangesAsync();
+
+                return Ok(new { message = $"Admin/NV đã xóa bình luận của độc giả {maDg} thành công!" });
+            }
+            // Lấy mã độc giả từ claim
+            var maDgClaim = User.FindFirst("MaDocGia")?.Value;
+            // Nếu không tìm thấy MaDocGia, fallback về các claim MaTK cũ (để xử lý Admin/NV hoặc token cũ)
+            if (string.IsNullOrEmpty(maDgClaim))
+            {
+                maDgClaim = User.FindFirst("sub")?.Value
+                    ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            }
+            // Hết bổ sung
             if (!int.TryParse(maDgClaim, out int currentUserMaDg))
             {
                 return Unauthorized(new { message = "Không thể xác định người dùng từ token." });
             }
-
             
+
 
             // Tìm bình luận theo mã sách và mã người dùng
             var danhGia = await _context.DanhGiaSaches
@@ -279,9 +309,28 @@ namespace BackEnd.Controllers
             if (danhGia == null)
                 return NotFound(new { message = "Không tìm thấy bình luận." });
 
-            // Chặn người khác xóa bình luận của người khác
             if (danhGia.MaDg != currentUserMaDg)
-                return Forbid();
+            {
+                return Forbid("Bạn không có quyền xóa bình luận này.");
+            }
+
+            //bool isAuthorized = false;
+
+            // 1. Kiểm tra vai trò Admin/Nhân viên
+            //if (userRole == "Admin" || userRole == "NhanVien")
+            //{
+            //    isAuthorized = true;
+            //}
+            // 2. Kiểm tra có phải chủ sở hữu không (DocGia)
+            //else if (danhGia.MaDg == currentUserMaDg)
+            //{
+            //    isAuthorized = true;
+            //}
+
+            //if (!isAuthorized)
+            //{
+            //    return Forbid("Bạn không có quyền xóa bình luận này.");
+            //}
 
             _context.DanhGiaSaches.Remove(danhGia);
             await _context.SaveChangesAsync();
