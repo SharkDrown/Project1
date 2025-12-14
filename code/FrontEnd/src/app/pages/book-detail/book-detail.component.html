@@ -208,10 +208,10 @@
                       <div class="d-flex align-items-start gap-3">
     
                       <!-- Avatar người dùng -->
-                        <div class="user-avatar">
+                        <!-- <div class="user-avatar">
                           <img src="assets/img/person/person-f-1.webp" alt="Profile" loading="lazy">
                           <span class="status-badge"><i class="bi bi-shield-check"></i></span>
-                        </div>
+                        </div> -->
 
                         <!-- Ô nhập bình luận -->
                         <div class="flex-grow-1 position-relative">
@@ -251,12 +251,12 @@
                       <div *ngIf="pagedReviews && pagedReviews.length > 0; else khongCoDanhGia">
                         <div *ngFor="let dg of pagedReviews; index as idx" class="review-card mb-3">
                           <div class="reviewer-profile">
-                            <div class="user-avatar">
+                            <!-- <div class="user-avatar">
                               <img src="assets/img/person/person-f-3.webp" alt="Profile">
                               <span class="status-badge">
                                 <i class="bi bi-shield-check"></i>
                               </span>
-                            </div>
+                            </div> -->
 
                             <div class="profile-details">
                               <div class="customer-name">{{ dg.hoTen }}</div>
